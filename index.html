@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Catálogo online Big Lord">
+  <title>Big Lord | Catálogo</title>
+  <style>
+    :root{
+      --bg:#f7f5f1; --card:#fff; --text:#202020; --muted:#737373;
+      --accent:#171717; --accent2:#b58a45; --line:#e7e3dc; --green:#198754;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--text)}
+    header{background:#111;color:#fff;padding:28px 18px 22px;position:sticky;top:0;z-index:10;box-shadow:0 3px 15px #0002}
+    .header-inner{max-width:1100px;margin:auto}
+    .brand{font-family:Georgia,serif;font-size:38px;letter-spacing:2px;margin:0}
+    .subtitle{margin:5px 0 0;color:#d7d7d7}
+    .search{margin-top:20px;width:100%;padding:13px 15px;border:0;border-radius:12px;font-size:16px}
+    nav{display:flex;gap:9px;overflow:auto;max-width:1100px;margin:14px auto 0;padding-bottom:2px}
+    nav button{white-space:nowrap;border:1px solid #555;background:#222;color:#fff;padding:9px 14px;border-radius:999px;cursor:pointer}
+    nav button.active{background:var(--accent2);border-color:var(--accent2);color:#111;font-weight:700}
+    main{max-width:1100px;margin:28px auto;padding:0 18px 110px}
+    .section{margin-bottom:36px}
+    .section h2{font-family:Georgia,serif;font-size:27px;margin:0 0 15px}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:0 5px 18px #0000000a;display:flex;flex-direction:column;min-height:170px}
+    .card h3{margin:0 0 7px;font-size:19px}
+    .desc{color:var(--muted);font-size:14px;line-height:1.45;min-height:40px}
+    .bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto}
+    .price{font-size:19px;font-weight:800}
+    .add{border:0;background:#111;color:#fff;border-radius:10px;padding:10px 13px;cursor:pointer;font-weight:700}
+    .add:hover{background:#333}
+    .empty{text-align:center;color:var(--muted);padding:30px}
+    .cart{position:fixed;right:18px;bottom:18px;background:#111;color:#fff;border:0;border-radius:15px;padding:14px 18px;box-shadow:0 8px 25px #0004;cursor:pointer;font-weight:800;z-index:20}
+    .count{background:var(--accent2);color:#111;border-radius:50%;padding:3px 7px;margin-left:5px}
+    .modal{display:none;position:fixed;inset:0;background:#0008;z-index:30;align-items:flex-end;justify-content:center}
+    .modal.open{display:flex}
+    .panel{background:#fff;width:min(600px,100%);max-height:85vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px}
+    .panel-head{display:flex;justify-content:space-between;align-items:center}
+    .close{border:0;background:#eee;border-radius:50%;width:35px;height:35px;cursor:pointer;font-size:20px}
+    .item{display:flex;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}
+    .qty button{border:1px solid #ccc;background:#fff;border-radius:7px;width:28px;height:28px;cursor:pointer}
+    .total{font-size:22px;font-weight:800;text-align:right;margin:18px 0}
+    .whatsapp{display:block;text-align:center;text-decoration:none;background:var(--green);color:#fff;padding:14px;border-radius:12px;font-weight:800}
+    .note{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-top:10px}
+    footer{text-align:center;color:var(--muted);padding:30px 15px}
+    @media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:540px){.grid{grid-template-columns:1fr}.brand{font-size:32px}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <h1 class="brand">BIG LORD</h1>
+    <p class="subtitle">Catálogo • Peça pelo WhatsApp</p>
+    <input id="search" class="search" placeholder="🔎 Buscar no cardápio..." aria-label="Buscar produto">
+    <nav id="nav"></nav>
+  </div>
+</header>
+
+<main id="catalog"></main>
+
+<footer>Big Lord • Catálogo online</footer>
+
+<button class="cart" onclick="openCart()">🛒 Pedido <span id="count" class="count">0</span></button>
+
+<div id="modal" class="modal" onclick="if(event.target===this)closeCart()">
+  <div class="panel">
+    <div class="panel-head">
+      <h2>Seu pedido</h2>
+      <button class="close" onclick="closeCart()">×</button>
+    </div>
+    <div id="cartItems"></div>
+    <textarea id="note" class="note" rows="3" placeholder="Observações (opcional)"></textarea>
+    <div class="total" id="total">Total: R$ 0,00</div>
+    <a id="whatsapp" class="whatsapp" target="_blank" rel="noopener">Enviar pedido pelo WhatsApp</a>
+  </div>
+</div>
+
+<script>
+const WHATSAPP = "555100000000"; // Troque pelo número real: 5551 + DDD + número
+
+const products = [
+  {cat:"Pratos", name:"Frango à parmegiana", price:36},
+  {cat:"Pratos", name:"Lasanha", price:40},
+  {cat:"Pratos", name:"Risoto", price:35},
+  {cat:"Pratos", name:"Bacalhau à Gomes de Sá", price:70},
+
+  {cat:"Churrasquinho", name:"Churrasquinho de frango", price:20},
+  {cat:"Churrasquinho", name:"Churrasquinho de carne", price:20},
+  {cat:"Churrasquinho", name:"Churrasquinho misto", price:25},
+
+  {cat:"Xis", name:"Xis frango", price:30},
+  {cat:"Xis", name:"Xis carne", price:32},
+  {cat:"Xis", name:"Xis 5 queijos", price:40},
+  {cat:"Xis", name:"Xis estrogonofe", price:40},
+  {cat:"Xis", name:"Xis coração", price:35},
+
+  {cat:"Bebidas", name:"Coca-Cola", price:7},
+  {cat:"Bebidas", name:"Coca-Cola Zero", price:7},
+  {cat:"Bebidas", name:"Guaraná", price:7},
+  {cat:"Bebidas", name:"Água", price:5},
+  {cat:"Bebidas", name:"Suco", price:10},
+  {cat:"Bebidas", name:"Cerveja", price:14}
+];
+
+let cart = [];
+let selectedCategory = "Todos";
+
+const money = n => n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+
+function renderNav(){
+  const cats = ["Todos", ...new Set(products.map(p=>p.cat))];
+  document.getElementById("nav").innerHTML = cats.map(c =>
+    `<button class="${c===selectedCategory?'active':''}" onclick="selectCategory('${c}')">${c}</button>`
+  ).join("");
+}
+
+function selectCategory(cat){
+  selectedCategory=cat; renderNav(); renderCatalog();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function renderCatalog(){
+  const term = document.getElementById("search").value.toLowerCase().trim();
+  const filtered = products.filter(p =>
+    (selectedCategory==="Todos" || p.cat===selectedCategory) &&
+    p.name.toLowerCase().includes(term)
+  );
+
+  const grouped = {};
+  filtered.forEach(p => (grouped[p.cat] ??= []).push(p));
+
+  const catalog = document.getElementById("catalog");
+  if(!filtered.length){
+    catalog.innerHTML='<div class="empty">Nenhum produto encontrado.</div>';
+    return;
+  }
+
+  catalog.innerHTML = Object.entries(grouped).map(([cat, items]) => `
+    <section class="section">
+      <h2>${cat}</h2>
+      <div class="grid">
+        ${items.map((p,i)=>`
+          <article class="card">
+            <h3>${p.name}</h3>
+            <div class="desc">Produto do Big Lord. Consulte a equipe sobre acompanhamentos e disponibilidade.</div>
+            <div class="bottom">
+              <span class="price">${money(p.price)}</span>
+              <button class="add" onclick="addToCart('${p.name}')">Adicionar</button>
+            </div>
+          </article>
+        `).join("")}
+      </div>
+    </section>
+  `).join("");
+}
+
+function addToCart(name){
+  const item=cart.find(x=>x.name===name);
+  if(item) item.qty++;
+  else cart.push({name,price:products.find(p=>p.name===name).price,qty:1});
+  updateCount();
+}
+
+function updateCount(){
+  document.getElementById("count").textContent=cart.reduce((s,i)=>s+i.qty,0);
+}
+
+function openCart(){
+  renderCart();
+  document.getElementById("modal").classList.add("open");
+}
+function closeCart(){document.getElementById("modal").classList.remove("open")}
+
+function changeQty(name,delta){
+  const item=cart.find(x=>x.name===name);
+  if(!item)return;
+  item.qty+=delta;
+  if(item.qty<=0)cart=cart.filter(x=>x.name!==name);
+  renderCart(); updateCount();
+}
+
+function renderCart(){
+  const box=document.getElementById("cartItems");
+  if(!cart.length){
+    box.innerHTML='<div class="empty">Seu pedido está vazio.</div>';
+  } else {
+    box.innerHTML=cart.map(i=>`
+      <div class="item">
+        <div><strong>${i.name}</strong><br>${money(i.price*i.qty)}</div>
+        <div class="qty">
+          <button onclick="changeQty('${i.name}',-1)">−</button>
+          <strong> ${i.qty} </strong>
+          <button onclick="changeQty('${i.name}',1)">+</button>
+        </div>
+      </div>
+    `).join("");
+  }
+  const total=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  document.getElementById("total").textContent=`Total: ${money(total)}`;
+
+  const note=document.getElementById("note").value;
+  const lines=cart.map(i=>`${i.qty}x ${i.name} — ${money(i.price*i.qty)}`);
+  const msg = `Olá, Big Lord! Gostaria de fazer um pedido:%0A%0A${lines.join("%0A")}%0A%0ATotal: ${money(total)}${note ? `%0A%0AObservações: ${encodeURIComponent(note)}` : ""}`;
+  document.getElementById("whatsapp").href=`https://wa.me/${WHATSAPP}?text=${msg}`;
+}
+
+document.getElementById("search").addEventListener("input",renderCatalog);
+document.getElementById("note").addEventListener("input",renderCart);
+
+renderNav();
+renderCatalog();
+updateCount();
+</script>
+</body>
+</html>
