@@ -1,218 +1,767 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Catálogo online Big Lord">
-  <title>Big Lord | Catálogo</title>
-  <style>
-    :root{
-      --bg:#f7f5f1; --card:#fff; --text:#202020; --muted:#737373;
-      --accent:#171717; --accent2:#b58a45; --line:#e7e3dc; --green:#198754;
-    }
-    *{box-sizing:border-box}
-    body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--text)}
-    header{background:#111;color:#fff;padding:28px 18px 22px;position:sticky;top:0;z-index:10;box-shadow:0 3px 15px #0002}
-    .header-inner{max-width:1100px;margin:auto}
-    .brand{font-family:Georgia,serif;font-size:38px;letter-spacing:2px;margin:0}
-    .subtitle{margin:5px 0 0;color:#d7d7d7}
-    .search{margin-top:20px;width:100%;padding:13px 15px;border:0;border-radius:12px;font-size:16px}
-    nav{display:flex;gap:9px;overflow:auto;max-width:1100px;margin:14px auto 0;padding-bottom:2px}
-    nav button{white-space:nowrap;border:1px solid #555;background:#222;color:#fff;padding:9px 14px;border-radius:999px;cursor:pointer}
-    nav button.active{background:var(--accent2);border-color:var(--accent2);color:#111;font-weight:700}
-    main{max-width:1100px;margin:28px auto;padding:0 18px 110px}
-    .section{margin-bottom:36px}
-    .section h2{font-family:Georgia,serif;font-size:27px;margin:0 0 15px}
-    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-    .card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:0 5px 18px #0000000a;display:flex;flex-direction:column;min-height:170px}
-    .card h3{margin:0 0 7px;font-size:19px}
-    .desc{color:var(--muted);font-size:14px;line-height:1.45;min-height:40px}
-    .bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto}
-    .price{font-size:19px;font-weight:800}
-    .add{border:0;background:#111;color:#fff;border-radius:10px;padding:10px 13px;cursor:pointer;font-weight:700}
-    .add:hover{background:#333}
-    .empty{text-align:center;color:var(--muted);padding:30px}
-    .cart{position:fixed;right:18px;bottom:18px;background:#111;color:#fff;border:0;border-radius:15px;padding:14px 18px;box-shadow:0 8px 25px #0004;cursor:pointer;font-weight:800;z-index:20}
-    .count{background:var(--accent2);color:#111;border-radius:50%;padding:3px 7px;margin-left:5px}
-    .modal{display:none;position:fixed;inset:0;background:#0008;z-index:30;align-items:flex-end;justify-content:center}
-    .modal.open{display:flex}
-    .panel{background:#fff;width:min(600px,100%);max-height:85vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px}
-    .panel-head{display:flex;justify-content:space-between;align-items:center}
-    .close{border:0;background:#eee;border-radius:50%;width:35px;height:35px;cursor:pointer;font-size:20px}
-    .item{display:flex;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}
-    .qty button{border:1px solid #ccc;background:#fff;border-radius:7px;width:28px;height:28px;cursor:pointer}
-    .total{font-size:22px;font-weight:800;text-align:right;margin:18px 0}
-    .whatsapp{display:block;text-align:center;text-decoration:none;background:var(--green);color:#fff;padding:14px;border-radius:12px;font-weight:800}
-    .note{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-top:10px}
-    footer{text-align:center;color:var(--muted);padding:30px 15px}
-    @media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}}
-    @media(max-width:540px){.grid{grid-template-columns:1fr}.brand{font-size:32px}}
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Big Lord Restaurante</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            color: #222;
+        }
+
+        .topo {
+            background: #111;
+            color: #d4af37;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .conteudo {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 30px;
+            padding-bottom: 500px;
+        }
+
+        .categoria {
+            margin-bottom: 35px;
+        }
+
+        .categoria h2 {
+            border-bottom: 2px solid #d4af37;
+            padding-bottom: 8px;
+        }
+
+        .produto {
+            background: white;
+            margin: 12px 0;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .produto h3 {
+            margin: 0;
+        }
+
+        .preco {
+            display: block;
+            margin-top: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #b8860b;
+        }
+
+        /* CHATBOT */
+
+        #chatbot {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            width: 330px;
+            height: 500px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.3);
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        #chat-header {
+            background: #111;
+            color: #d4af37;
+            padding: 18px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        #chat-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            background: #f1f1f1;
+        }
+
+        .bot-message,
+        .user-message {
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            max-width: 85%;
+            word-wrap: break-word;
+            white-space: pre-line;
+        }
+
+        .bot-message {
+            background: white;
+            margin-right: auto;
+        }
+
+        .user-message {
+            background: #222;
+            color: white;
+            margin-left: auto;
+        }
+
+        #chat-input-area {
+            display: flex;
+            padding: 10px;
+            gap: 8px;
+            border-top: 1px solid #ddd;
+            background: white;
+        }
+
+        #chat-input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        #chat-button {
+            border: none;
+            background: #111;
+            color: #d4af37;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #chat-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            padding: 8px;
+            background: white;
+            border-top: 1px solid #ddd;
+        }
+
+        #chat-actions button {
+            border: none;
+            padding: 9px;
+            border-radius: 8px;
+            background: #111;
+            color: #d4af37;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #chat-actions button:hover {
+            opacity: 0.85;
+        }
+
+        @media (max-width: 600px) {
+            #chatbot {
+                width: calc(100% - 20px);
+                right: 10px;
+                bottom: 10px;
+                height: 500px;
+            }
+        }
+    </style>
 </head>
+
 <body>
-<header>
-  <div class="header-inner">
-    <h1 class="brand">BIG LORD</h1>
-    <p class="subtitle">Catálogo • Peça pelo WhatsApp</p>
-    <input id="search" class="search" placeholder="🔎 Buscar no cardápio..." aria-label="Buscar produto">
-    <nav id="nav"></nav>
-  </div>
-</header>
 
-<main id="catalog"></main>
-
-<footer>Big Lord • Catálogo online</footer>
-
-<button class="cart" onclick="openCart()">🛒 Pedido <span id="count" class="count">0</span></button>
-
-<div id="modal" class="modal" onclick="if(event.target===this)closeCart()">
-  <div class="panel">
-    <div class="panel-head">
-      <h2>Seu pedido</h2>
-      <button class="close" onclick="closeCart()">×</button>
+    <div class="topo">
+        <h1>🍽️ Big Lord Restaurante</h1>
+        <p>Catálogo e atendimento</p>
     </div>
-    <div id="cartItems"></div>
-    <textarea id="note" class="note" rows="3" placeholder="Observações (opcional)"></textarea>
-    <div class="total" id="total">Total: R$ 0,00</div>
-    <a id="whatsapp" class="whatsapp" target="_blank" rel="noopener">Enviar pedido pelo WhatsApp</a>
-  </div>
-</div>
 
-<script>
-const WHATSAPP = "555100000000"; // Troque pelo número real: 5551 + DDD + número
+    <main class="conteudo">
 
-const products = [
-  {cat:"Pratos", name:"Frango à parmegiana", price:36},
-  {cat:"Pratos", name:"Lasanha", price:40},
-  {cat:"Pratos", name:"Risoto", price:35},
-  {cat:"Pratos", name:"Bacalhau à Gomes de Sá", price:70},
+        <!-- PRATOS -->
+        <section class="categoria">
+            <h2>🍽️ Pratos</h2>
 
-  {cat:"Churrasquinho", name:"Churrasquinho de frango", price:20},
-  {cat:"Churrasquinho", name:"Churrasquinho de carne", price:20},
-  {cat:"Churrasquinho", name:"Churrasquinho misto", price:25},
-
-  {cat:"Xis", name:"Xis frango", price:30},
-  {cat:"Xis", name:"Xis carne", price:32},
-  {cat:"Xis", name:"Xis 5 queijos", price:40},
-  {cat:"Xis", name:"Xis estrogonofe", price:40},
-  {cat:"Xis", name:"Xis coração", price:35},
-
-  {cat:"Bebidas", name:"Coca-Cola", price:7},
-  {cat:"Bebidas", name:"Coca-Cola Zero", price:7},
-  {cat:"Bebidas", name:"Guaraná", price:7},
-  {cat:"Bebidas", name:"Água", price:5},
-  {cat:"Bebidas", name:"Suco", price:10},
-  {cat:"Bebidas", name:"Cerveja", price:14}
-];
-
-let cart = [];
-let selectedCategory = "Todos";
-
-const money = n => n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
-
-function renderNav(){
-  const cats = ["Todos", ...new Set(products.map(p=>p.cat))];
-  document.getElementById("nav").innerHTML = cats.map(c =>
-    `<button class="${c===selectedCategory?'active':''}" onclick="selectCategory('${c}')">${c}</button>`
-  ).join("");
-}
-
-function selectCategory(cat){
-  selectedCategory=cat; renderNav(); renderCatalog();
-  window.scrollTo({top:0,behavior:"smooth"});
-}
-
-function renderCatalog(){
-  const term = document.getElementById("search").value.toLowerCase().trim();
-  const filtered = products.filter(p =>
-    (selectedCategory==="Todos" || p.cat===selectedCategory) &&
-    p.name.toLowerCase().includes(term)
-  );
-
-  const grouped = {};
-  filtered.forEach(p => (grouped[p.cat] ??= []).push(p));
-
-  const catalog = document.getElementById("catalog");
-  if(!filtered.length){
-    catalog.innerHTML='<div class="empty">Nenhum produto encontrado.</div>';
-    return;
-  }
-
-  catalog.innerHTML = Object.entries(grouped).map(([cat, items]) => `
-    <section class="section">
-      <h2>${cat}</h2>
-      <div class="grid">
-        ${items.map((p,i)=>`
-          <article class="card">
-            <h3>${p.name}</h3>
-            <div class="desc">Produto do Big Lord. Consulte a equipe sobre acompanhamentos e disponibilidade.</div>
-            <div class="bottom">
-              <span class="price">${money(p.price)}</span>
-              <button class="add" onclick="addToCart('${p.name}')">Adicionar</button>
+            <div class="produto">
+                <h3>Frango à Parmegiana</h3>
+                <span class="preco">R$ 28,00</span>
             </div>
-          </article>
-        `).join("")}
-      </div>
-    </section>
-  `).join("");
-}
 
-function addToCart(name){
-  const item=cart.find(x=>x.name===name);
-  if(item) item.qty++;
-  else cart.push({name,price:products.find(p=>p.name===name).price,qty:1});
-  updateCount();
-}
+            <div class="produto">
+                <h3>Lasanha</h3>
+                <span class="preco">R$ 30,00</span>
+            </div>
 
-function updateCount(){
-  document.getElementById("count").textContent=cart.reduce((s,i)=>s+i.qty,0);
-}
+            <div class="produto">
+                <h3>Risoto à Moda da Casa</h3>
+                <span class="preco">R$ 35,00</span>
+            </div>
 
-function openCart(){
-  renderCart();
-  document.getElementById("modal").classList.add("open");
-}
-function closeCart(){document.getElementById("modal").classList.remove("open")}
+            <div class="produto">
+                <h3>Bacalhau à Gomes de Sá</h3>
+                <span class="preco">R$ 45,00</span>
+            </div>
+        </section>
 
-function changeQty(name,delta){
-  const item=cart.find(x=>x.name===name);
-  if(!item)return;
-  item.qty+=delta;
-  if(item.qty<=0)cart=cart.filter(x=>x.name!==name);
-  renderCart(); updateCount();
-}
+        <!-- CHURRASQUINHO -->
+        <section class="categoria">
+            <h2>🔥 Churrasquinho</h2>
 
-function renderCart(){
-  const box=document.getElementById("cartItems");
-  if(!cart.length){
-    box.innerHTML='<div class="empty">Seu pedido está vazio.</div>';
-  } else {
-    box.innerHTML=cart.map(i=>`
-      <div class="item">
-        <div><strong>${i.name}</strong><br>${money(i.price*i.qty)}</div>
-        <div class="qty">
-          <button onclick="changeQty('${i.name}',-1)">−</button>
-          <strong> ${i.qty} </strong>
-          <button onclick="changeQty('${i.name}',1)">+</button>
+            <div class="produto">
+                <h3>Churrasquinho de Frango</h3>
+                <span class="preco">R$ 14,00</span>
+            </div>
+
+            <div class="produto">
+                <h3>Churrasquinho de Carne</h3>
+                <span class="preco">R$ 14,00</span>
+            </div>
+
+            <div class="produto">
+                <h3>Churrasquinho Misto</h3>
+                <span class="preco">R$ 18,00</span>
+            </div>
+        </section>
+
+        <!-- XIS -->
+        <section class="categoria">
+            <h2>🍔 Xis</h2>
+
+            <div class="produto">
+                <h3>Xis Frango</h3>
+                <span class="preco">R$ 20,00</span>
+            </div>
+
+            <div class="produto">
+                <h3>Xis Carne</h3>
+                <span class="preco">R$ 18,00</span>
+            </div>
+
+            <div class="produto">
+                <h3>Xis 5 Queijos</h3>
+                <span class="preco">R$ 27,00</span>
+            </div>
+
+            <div class="produto">
+                <h3>Xis Estrogonofe</h3>
+                <span class="preco">R$ 27,00</span>
+            </div>
+
+            <div class="produto">
+                <h3>Xis Coração</h3>
+                <span class="preco">R$ 28,00</span>
+            </div>
+        </section>
+
+        <!-- BEBIDAS -->
+        <section class="categoria">
+            <h2>🥤 Bebidas</h2>
+
+            <div class="produto">
+                <h3>Coca-Cola</h3>
+                <span class="preco">R$ 7,00</span>
+            </div>
+
+            <div class="produto">
+                <h3>Coca-Cola Zero</h3>
+                <span class="preco">R$ 7,00</span>
+            </div>
+
+            <div class="produto">
+                <h3>Guaraná</h3>
+                <span class="preco">R$ 7,00</span>
+            </div>
+
+            <div class="produto">
+                <h3>Água</h3>
+                <span class="preco">R$ 5,00</span>
+            </div>
+
+            <div class="produto">
+                <h3>Suco</h3>
+                <span class="preco">R$ 10,00</span>
+            </div>
+
+            <div class="produto">
+                <h3>Cerveja</h3>
+                <span class="preco">R$ 14,00</span>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- CHATBOT -->
+    <div id="chatbot">
+
+        <div id="chat-header">
+            🤖 Assistente Big Lord
         </div>
-      </div>
-    `).join("");
-  }
-  const total=cart.reduce((s,i)=>s+i.price*i.qty,0);
-  document.getElementById("total").textContent=`Total: ${money(total)}`;
 
-  const note=document.getElementById("note").value;
-  const lines=cart.map(i=>`${i.qty}x ${i.name} — ${money(i.price*i.qty)}`);
-  const msg = `Olá, Big Lord! Gostaria de fazer um pedido:%0A%0A${lines.join("%0A")}%0A%0ATotal: ${money(total)}${note ? `%0A%0AObservações: ${encodeURIComponent(note)}` : ""}`;
-  document.getElementById("whatsapp").href=`https://wa.me/${WHATSAPP}?text=${msg}`;
-}
+        <div id="chat-messages">
+            <div class="bot-message">
+                Olá! 👋 Como posso ajudar?
+            </div>
+        </div>
 
-document.getElementById("search").addEventListener("input",renderCatalog);
-document.getElementById("note").addEventListener("input",renderCart);
+        <div id="chat-input-area">
+            <input
+                type="text"
+                id="chat-input"
+                placeholder="Digite sua pergunta..."
+            >
 
-renderNav();
-renderCatalog();
-updateCount();
-</script>
+            <button type="button" id="chat-button">➤</button>
+        </div>
+
+        <div id="chat-actions">
+
+            <button type="button" onclick="verCarrinho()">
+                🛒 Ver carrinho
+            </button>
+
+            <button type="button" onclick="adicionarItem()">
+                ➕ Adicionar item
+            </button>
+
+            <button type="button" onclick="finalizarPedido()">
+                ✅ Finalizar pedido
+            </button>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        let carrinho = [];
+        let modoFinalizacao = "";
+        let nomeCliente = "";
+        let enderecoCliente = "";
+
+        const produtos = [
+            { nome: "Xis Frango", preco: 20, palavras: ["xis frango"] },
+            { nome: "Xis Carne", preco: 18, palavras: ["xis carne"] },
+            { nome: "Xis 5 Queijos", preco: 27, palavras: ["xis 5 queijos", "xis cinco queijos"] },
+            { nome: "Xis Estrogonofe", preco: 27, palavras: ["xis estrogonofe", "xis estrogonoff"] },
+            { nome: "Xis Coração", preco: 28, palavras: ["xis coração", "xis coracao"] },
+
+            { nome: "Churrasquinho de Frango", preco: 14, palavras: ["churrasquinho de frango"] },
+            { nome: "Churrasquinho de Carne", preco: 14, palavras: ["churrasquinho de carne"] },
+            { nome: "Churrasquinho Misto", preco: 18, palavras: ["churrasquinho misto"] },
+
+            { nome: "Frango à Parmegiana", preco: 28, palavras: ["frango à parmegiana", "frango a parmegiana"] },
+            { nome: "Lasanha", preco: 30, palavras: ["lasanha"] },
+            { nome: "Risoto à Moda da Casa", preco: 35, palavras: ["risoto"] },
+            { nome: "Bacalhau à Gomes de Sá", preco: 45, palavras: ["bacalhau"] },
+
+            { nome: "Coca-Cola Zero", preco: 7, palavras: ["coca-cola zero", "coca cola zero"] },
+            { nome: "Coca-Cola", preco: 7, palavras: ["coca-cola", "coca cola"] },
+            { nome: "Guaraná", preco: 7, palavras: ["guaraná", "guarana"] },
+            { nome: "Água", preco: 5, palavras: ["água", "agua"] },
+            { nome: "Suco", preco: 10, palavras: ["suco"] },
+            { nome: "Cerveja", preco: 14, palavras: ["cerveja"] }
+        ];
+
+        function normalizar(texto) {
+            return texto
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "");
+        }
+
+        function formatarPreco(valor) {
+            return valor.toLocaleString("pt-BR", {
+                style: "currency",
+                currency: "BRL"
+            });
+        }
+
+        function adicionarMensagem(texto, classe = "bot-message") {
+            const mensagens = document.getElementById("chat-messages");
+
+            const div = document.createElement("div");
+            div.className = classe;
+            div.textContent = texto;
+
+            mensagens.appendChild(div);
+            mensagens.scrollTop = mensagens.scrollHeight;
+        }
+
+        function calcularTotal() {
+            return carrinho.reduce((total, item) => {
+                return total + (item.preco * item.quantidade);
+            }, 0);
+        }
+
+        function encontrarProduto(mensagem) {
+            const texto = normalizar(mensagem);
+
+            for (const produto of produtos) {
+
+                for (const palavra of produto.palavras) {
+
+                    if (texto.includes(normalizar(palavra))) {
+                        return produto;
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        function adicionarAoCarrinho(produto, quantidade) {
+
+            const existente = carrinho.find(
+                item => item.nome === produto.nome
+            );
+
+            if (existente) {
+                existente.quantidade += quantidade;
+
+            } else {
+                carrinho.push({
+                    nome: produto.nome,
+                    preco: produto.preco,
+                    quantidade: quantidade
+                });
+            }
+        }
+
+        function verCarrinho() {
+
+            if (carrinho.length === 0) {
+                adicionarMensagem("🛒 Seu carrinho está vazio.");
+                return;
+            }
+
+            let resumo = "🛒 SEU CARRINHO\n\n";
+
+            carrinho.forEach(item => {
+
+                const subtotal = item.preco * item.quantidade;
+
+                resumo += `${item.quantidade} x ${item.nome} = ${formatarPreco(subtotal)}\n`;
+            });
+
+            resumo += `\n💰 TOTAL: ${formatarPreco(calcularTotal())}`;
+
+            adicionarMensagem(resumo);
+        }
+
+        function adicionarItem() {
+
+            const input = document.getElementById("chat-input");
+
+            adicionarMensagem(
+                "➕ Digite o produto e a quantidade.\nExemplo: 2 xis frango"
+            );
+
+            input.value = "";
+            input.placeholder = "Ex.: 2 xis frango";
+            input.focus();
+        }
+
+        function finalizarPedido() {
+
+            if (carrinho.length === 0) {
+
+                adicionarMensagem(
+                    "🛒 Seu carrinho está vazio.\nAdicione algum item antes de finalizar."
+                );
+
+                return;
+            }
+
+            let resumo = "✅ RESUMO DO PEDIDO\n\n";
+
+            carrinho.forEach(item => {
+
+                const subtotal = item.preco * item.quantidade;
+
+                resumo += `${item.quantidade} x ${item.nome} = ${formatarPreco(subtotal)}\n`;
+            });
+
+            resumo += `\n💰 TOTAL: ${formatarPreco(calcularTotal())}`;
+
+            adicionarMensagem(resumo);
+
+            adicionarMensagem(
+                "👤 Qual é o seu nome?"
+            );
+
+            modoFinalizacao = "nome";
+        }
+
+        function gerarResumoFinal(tipoEntrega) {
+
+            let resumo = "🎉 PEDIDO FINALIZADO\n\n";
+
+            resumo += `👤 Cliente: ${nomeCliente}\n`;
+            resumo += `📍 ${tipoEntrega}\n\n`;
+
+            resumo += "🍽️ ITENS DO PEDIDO:\n";
+
+            carrinho.forEach(item => {
+
+                const subtotal = item.preco * item.quantidade;
+
+                resumo += `${item.quantidade} x ${item.nome} = ${formatarPreco(subtotal)}\n`;
+            });
+
+            resumo += `\n💰 TOTAL: ${formatarPreco(calcularTotal())}`;
+
+            adicionarMensagem(resumo);
+
+            adicionarMensagem(
+                "✅ Pedido montado com sucesso!"
+            );
+
+            modoFinalizacao = "";
+        }
+
+        function processarMensagem(mensagem) {
+
+            if (modoFinalizacao === "nome") {
+
+                nomeCliente = mensagem.trim();
+
+                if (!nomeCliente) {
+
+                    adicionarMensagem(
+                        "Por favor, informe seu nome."
+                    );
+
+                    return;
+                }
+
+                adicionarMensagem(
+                    `Obrigado, ${nomeCliente}! 😊`
+                );
+
+                adicionarMensagem(
+                    "Como deseja receber o pedido?\n\n1️⃣ Retirar no restaurante\n2️⃣ Receber por entrega\n\nDigite 1 ou 2."
+                );
+
+                modoFinalizacao = "entrega";
+
+                return;
+            }
+
+            if (modoFinalizacao === "entrega") {
+
+                if (mensagem.trim() === "1") {
+
+                    gerarResumoFinal(
+                        "Retirada no restaurante"
+                    );
+
+                    return;
+                }
+
+                if (mensagem.trim() === "2") {
+
+                    adicionarMensagem(
+                        "📍 Digite seu endereço completo para entrega."
+                    );
+
+                    modoFinalizacao = "endereco";
+
+                    return;
+                }
+
+                adicionarMensagem(
+                    "Digite 1 para retirada ou 2 para entrega."
+                );
+
+                return;
+            }
+
+            if (modoFinalizacao === "endereco") {
+
+                enderecoCliente = mensagem.trim();
+
+                if (!enderecoCliente) {
+
+                    adicionarMensagem(
+                        "Por favor, informe o endereço."
+                    );
+
+                    return;
+                }
+
+                gerarResumoFinal(
+                    `Entrega: ${enderecoCliente}`
+                );
+
+                return;
+            }
+
+            const produto = encontrarProduto(mensagem);
+
+            if (produto) {
+
+                const numero = mensagem.match(/\d+/);
+
+                const quantidade = numero
+                    ? parseInt(numero[0])
+                    : 1;
+
+                if (quantidade <= 0) {
+
+                    adicionarMensagem(
+                        "Informe uma quantidade válida."
+                    );
+
+                    return;
+                }
+
+                adicionarAoCarrinho(
+                    produto,
+                    quantidade
+                );
+
+                const subtotal =
+                    produto.preco * quantidade;
+
+                adicionarMensagem(
+                    `✅ Adicionado:\n${quantidade} x ${produto.nome} = ${formatarPreco(subtotal)}`
+                );
+
+                adicionarMensagem(
+                    `🛒 Total atual: ${formatarPreco(calcularTotal())}`
+                );
+
+                return;
+            }
+
+            const texto = normalizar(mensagem);
+
+            if (
+                texto.includes("oi") ||
+                texto.includes("ola") ||
+                texto.includes("bom dia") ||
+                texto.includes("boa tarde") ||
+                texto.includes("boa noite")
+            ) {
+
+                adicionarMensagem(
+                    "Olá! 👋 Sou o assistente do Big Lord Restaurante."
+                );
+
+                return;
+            }
+
+            if (texto.includes("cardapio")) {
+
+                adicionarMensagem(
+                    "📋 Temos pratos, churrasquinhos, Xis e bebidas. Digite o nome do produto para adicionar ao carrinho."
+                );
+
+                return;
+            }
+
+            if (
+                texto.includes("bebida") ||
+                texto.includes("bebidas")
+            ) {
+
+                adicionarMensagem(
+                    "🥤 Coca-Cola R$ 7,00\nCoca-Cola Zero R$ 7,00\nGuaraná R$ 7,00\nÁgua R$ 5,00\nSuco R$ 10,00\nCerveja R$ 14,00"
+                );
+
+                return;
+            }
+
+            if (
+                texto === "xis" ||
+                texto.includes("quais xis")
+            ) {
+
+                adicionarMensagem(
+                    "🍔 Xis Frango R$ 20,00\nXis Carne R$ 18,00\nXis 5 Queijos R$ 27,00\nXis Estrogonofe R$ 27,00\nXis Coração R$ 28,00"
+                );
+
+                return;
+            }
+
+            if (texto.includes("churrasquinho")) {
+
+                adicionarMensagem(
+                    "🔥 Churrasquinho de Frango R$ 14,00\nChurrasquinho de Carne R$ 14,00\nChurrasquinho Misto R$ 18,00"
+                );
+
+                return;
+            }
+
+            if (
+                texto.includes("prato") ||
+                texto.includes("comida")
+            ) {
+
+                adicionarMensagem(
+                    "🍽️ Frango à Parmegiana R$ 28,00\nLasanha R$ 30,00\nRisoto à Moda da Casa R$ 35,00\nBacalhau à Gomes de Sá R$ 45,00"
+                );
+
+                return;
+            }
+
+            adicionarMensagem(
+                "🤖 Não encontrei esse produto.\nExemplo: 2 xis frango"
+            );
+        }
+
+        function enviarMensagem() {
+
+            const input =
+                document.getElementById("chat-input");
+
+            const mensagem =
+                input.value.trim();
+
+            if (!mensagem) {
+                return;
+            }
+
+            adicionarMensagem(
+                mensagem,
+                "user-message"
+            );
+
+            processarMensagem(mensagem);
+
+            input.value = "";
+
+            input.placeholder =
+                "Digite sua pergunta...";
+        }
+
+        document
+            .getElementById("chat-button")
+            .addEventListener(
+                "click",
+                enviarMensagem
+            );
+
+        document
+            .getElementById("chat-input")
+            .addEventListener(
+                "keydown",
+                function(event) {
+
+                    if (event.key === "Enter") {
+                        enviarMensagem();
+                    }
+                }
+            );
+
+    </script>
+
 </body>
 </html>
