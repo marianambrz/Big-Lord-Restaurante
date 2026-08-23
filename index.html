@@ -4,7 +4,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Big Lord Restaurante</title>
 
     <style>
@@ -30,7 +29,7 @@
             max-width: 1000px;
             margin: 0 auto;
             padding: 30px;
-            padding-bottom: 500px;
+            padding-bottom: 120px;
         }
 
         .categoria {
@@ -62,19 +61,43 @@
             color: #b8860b;
         }
 
-        /* CHATBOT */
+        /* LINK/BOTÃO FLUTUANTE PARA ABRIR O CHATBOT */
+        #chat-toggle-btn {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            background: #111;
+            color: #d4af37;
+            padding: 14px 20px;
+            border-radius: 30px;
+            font-weight: bold;
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            z-index: 99998;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.2s ease;
+        }
 
+        #chat-toggle-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* CHATBOT POP-UP (INICIALMENTE OCULTO) */
         #chatbot {
             position: fixed;
             right: 20px;
             bottom: 20px;
             width: 330px;
             height: 500px;
+            max-height: 80vh;
             background: white;
             border-radius: 15px;
             box-shadow: 0 5px 25px rgba(0, 0, 0, 0.3);
             z-index: 99999;
-            display: flex;
+            display: none; /* Inicia Oculto */
             flex-direction: column;
             overflow: hidden;
         }
@@ -82,10 +105,20 @@
         #chat-header {
             background: #111;
             color: #d4af37;
-            padding: 18px;
-            text-align: center;
+            padding: 16px;
             font-weight: bold;
+            font-size: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #chat-close-btn {
+            background: transparent;
+            border: none;
+            color: #d4af37;
             font-size: 18px;
+            cursor: pointer;
         }
 
         #chat-messages {
@@ -165,12 +198,20 @@
             opacity: 0.85;
         }
 
+        /* AJUSTE RESPONSIVO PARA CELULAR */
         @media (max-width: 600px) {
             #chatbot {
-                width: calc(100% - 20px);
+                width: calc(100vw - 20px);
+                max-width: 350px;
+                height: 440px;
+                max-height: 70dvh;
                 right: 10px;
                 bottom: 10px;
-                height: 500px;
+            }
+
+            #chat-toggle-btn {
+                right: 10px;
+                bottom: 10px;
             }
         }
     </style>
@@ -297,11 +338,17 @@
 
     </main>
 
-    <!-- CHATBOT -->
+    <!-- LINK / BOTÃO FLUTUANTE PARA ABRIR O CHAT -->
+    <a id="chat-toggle-btn" onclick="toggleChat()">
+        💬 Fazer Pedido
+    </a>
+
+    <!-- CHATBOT POP-UP -->
     <div id="chatbot">
 
         <div id="chat-header">
-            🤖 Assistente Big Lord
+            <span>🤖 Assistente Big Lord</span>
+            <button id="chat-close-btn" onclick="toggleChat()">✖</button>
         </div>
 
         <div id="chat-messages">
@@ -344,6 +391,9 @@
         let modoFinalizacao = "";
         let nomeCliente = "";
         let enderecoCliente = "";
+        
+        // Número do WhatsApp do Restaurante (insira o DDD + Número)
+        const numeroWhatsapp = "5500000000000"; 
 
         const produtos = [
             { nome: "Xis Frango", preco: 20, palavras: ["xis frango"] },
@@ -368,6 +418,18 @@
             { nome: "Suco", preco: 10, palavras: ["suco"] },
             { nome: "Cerveja", preco: 14, palavras: ["cerveja"] }
         ];
+
+        function toggleChat() {
+            const chat = document.getElementById("chatbot");
+            const btn = document.getElementById("chat-toggle-btn");
+            if (chat.style.display === "none" || chat.style.display === "") {
+                chat.style.display = "flex";
+                btn.style.display = "none";
+            } else {
+                chat.style.display = "none";
+                btn.style.display = "flex";
+            }
+        }
 
         function normalizar(texto) {
             return texto
@@ -501,12 +563,12 @@
 
         function gerarResumoFinal(tipoEntrega) {
 
-            let resumo = "🎉 PEDIDO FINALIZADO\n\n";
+            let resumo = "🎉 *NOVO PEDIDO - BIG LORD*\n\n";
 
-            resumo += `👤 Cliente: ${nomeCliente}\n`;
-            resumo += `📍 ${tipoEntrega}\n\n`;
+            resumo += `👤 *Cliente:* ${nomeCliente}\n`;
+            resumo += `📍 *Opção:* ${tipoEntrega}\n\n`;
 
-            resumo += "🍽️ ITENS DO PEDIDO:\n";
+            resumo += "🍽️ *ITENS DO PEDIDO:*\n";
 
             carrinho.forEach(item => {
 
@@ -515,13 +577,23 @@
                 resumo += `${item.quantidade} x ${item.nome} = ${formatarPreco(subtotal)}\n`;
             });
 
-            resumo += `\n💰 TOTAL: ${formatarPreco(calcularTotal())}`;
+            resumo += `\n💰 *TOTAL:* ${formatarPreco(calcularTotal())}`;
 
             adicionarMensagem(resumo);
 
             adicionarMensagem(
-                "✅ Pedido montado com sucesso!"
+                "✅ Pedido finalizado! Clique no link abaixo para enviar ao WhatsApp:"
             );
+
+            // Gera link direto para o WhatsApp do restaurante
+            const linkWhatsapp = `https://wa.me/${numeroWhatsapp}?text=${encodeURIComponent(resumo)}`;
+            
+            const mensagens = document.getElementById("chat-messages");
+            const divLink = document.createElement("div");
+            divLink.className = "bot-message";
+            divLink.innerHTML = `<a href="${linkWhatsapp}" target="_blank" style="color: #25D366; font-weight: bold; text-decoration: none;">📲 Redirecionar para WhatsApp</a>`;
+            mensagens.appendChild(divLink);
+            mensagens.scrollTop = mensagens.scrollHeight;
 
             modoFinalizacao = "";
         }

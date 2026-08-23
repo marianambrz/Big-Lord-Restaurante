@@ -52,7 +52,14 @@ body {
     font-weight: bold;
 }
 
-/* CHATBOT */
+.preco {
+    display: block;
+    margin-top: 8px;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+/* CHATBOT (Estilo Base / Computador) */
 
 #chatbot {
     position: fixed;
@@ -127,16 +134,20 @@ body {
     cursor: pointer;
 }
 
+/* AJUSTES PARA CELULAR (Pop-up Responsivo) */
+
 @media (max-width: 600px) {
     #chatbot {
-        width: calc(100% - 20px);
+        /* Garante que o pop-up não ultrapasse a tela em celulares pequenos */
+        width: calc(100vw - 20px);
+        max-width: 340px;
+        height: 420px;
+        max-height: 70vh; /* Não ocupa mais que 70% da altura da tela */
         right: 10px;
         bottom: 10px;
-        height: 420px;
     }
-.preco {
-    display: block;
-    margin-top: 8px;
-    font-size: 18px;
-    font-weight: bold;
+
+    body {
+        overflow-x: hidden;
+    }
 }
